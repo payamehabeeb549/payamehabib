@@ -11,7 +11,11 @@ const host = process.env.HOST || '127.0.0.1';
 const maxPhotoBytes = 5 * 1024 * 1024;
 
 app.disable('x-powered-by');
-app.use(express.static(path.join(here, 'public'), { extensions: ['html'] }));
+app.get('/', (_req, res) => res.sendFile(path.join(here, 'index.html')));
+app.get(['/cover-banner.jpg', '/logo-round.png', '/cover.jpg', '/style.css', '/script.js'], (req, res, next) => {
+  const file = path.basename(req.path);
+  res.sendFile(path.join(here, file), (error) => { if (error) next(error); });
+});
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -117,4 +121,5 @@ app.listen(port, host, () => {
   console.log(`Admission form listening at http://${host}:${port}`);
   if (!mailReady) console.log('Email delivery is not configured. Set SMTP and ADMISSION_TO environment variables.');
 });
+
 
